@@ -22,6 +22,8 @@ struct PulseSettingsPage: View {
 
     @State private var state: PulseState?
     @State private var loadError: String?
+    /// The Pulse button on the screen's edge (`V2PulseEdgeButton`), kept on this phone.
+    @AppStorage(V2PulseEdgeButton.shownKey) private var edgeButton = true
     /// Pulse has answered. Until then the page shows the state it kept
     /// (#1533) and `waiting` holds back the steps that carry what's shown.
     @State private var answered = false
@@ -156,6 +158,13 @@ struct PulseSettingsPage: View {
             ))
             .disabled(working)
             .accessibilityIdentifier("settings.pulse.enabled")
+            if state.enabled {
+                Toggle("Pulse button on the screen's edge", isOn: $edgeButton)
+                    .accessibilityIdentifier("settings.pulse.edge-button")
+                Text("Stays on every screen, shows how many cards are new, and opens Pulse in one tap. Drag it to move it.")
+                    .scaledFont(.caption)
+                    .foregroundStyle(.secondary)
+            }
             if state.enabled {
                 if state.running {
                     Label(AppLocalization.string("Pulse is running on the dashboard.", table: .pulse), systemImage: "checkmark.circle")
