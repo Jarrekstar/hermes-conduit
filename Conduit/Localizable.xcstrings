@@ -209984,6 +209984,170 @@
           }
         }
       }
+    },
+    "Pulse button on the screen's edge" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pulse-Taste am Bildschirmrand"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Botón de Pulse en el borde de la pantalla"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bouton Pulse au bord de l’écran"
+          }
+        },
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tombol Pulse di tepi layar"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pulsante Pulse sul bordo dello schermo"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "画面の端にPulseボタン"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "화면 가장자리의 Pulse 버튼"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Przycisk Pulse przy krawędzi ekranu"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Botão do Pulse na borda da tela"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Кнопка Pulse у края экрана"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ekran kenarında Pulse düğmesi"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "屏幕边缘的 Pulse 按钮"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "螢幕邊緣的 Pulse 按鈕"
+          }
+        }
+      }
+    },
+    "Stays on every screen, shows how many cards are new, and opens Pulse in one tap. Drag it to move it." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bleibt auf jedem Bildschirm, zeigt, wie viele Karten neu sind, und öffnet Pulse mit einem Tippen. Zum Verschieben ziehen."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Se queda en todas las pantallas, muestra cuántas tarjetas son nuevas y abre Pulse con un toque. Arrástralo para moverlo."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Reste sur chaque écran, indique combien de cartes sont nouvelles et ouvre Pulse d’un toucher. Faites-le glisser pour le déplacer."
+          }
+        },
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tetap ada di setiap layar, menunjukkan berapa kartu yang baru, dan membuka Pulse dengan sekali ketuk. Seret untuk memindahkannya."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Resta su ogni schermata, mostra quante schede sono nuove e apre Pulse con un tocco. Trascinalo per spostarlo."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "どの画面にも表示され、新しいカードの数を示し、タップ1回でPulseを開きます。ドラッグで移動できます。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "모든 화면에 표시되며, 새 카드 수를 보여 주고, 한 번 탭하면 Pulse를 엽니다. 드래그해서 옮길 수 있습니다."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Zostaje na każdym ekranie, pokazuje, ile kart jest nowych, i otwiera Pulse jednym dotknięciem. Przeciągnij, aby go przesunąć."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Fica em todas as telas, mostra quantos cartões são novos e abre o Pulse com um toque. Arraste para mover."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Остаётся на каждом экране, показывает, сколько карточек новых, и открывает Pulse одним касанием. Перетащите, чтобы переместить."
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Her ekranda kalır, kaç kartın yeni olduğunu gösterir ve Pulse'u tek dokunuşla açar. Taşımak için sürükleyin."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "在每个屏幕上都显示，标出有多少张新卡片，轻点一下即可打开 Pulse。拖动可移动位置。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "在每個畫面上都會顯示，標示有幾張新卡片，點一下即可打開 Pulse。拖移即可移動位置。"
+          }
+        }
+      }
     }
   },
   "version" : "1.0"

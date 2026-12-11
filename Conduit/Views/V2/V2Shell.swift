@@ -792,6 +792,8 @@ struct V2Shell: View {
     @State private var pulsePath: [V2Route] = []
     @State private var artifactsPath: [V2Route] = []
     @State private var inboxPath: [V2Route] = []
+    /// Settings > Pulse's button on the screen's edge (`V2PulseEdgeButton`).
+    @AppStorage(V2PulseEdgeButton.shownKey) private var pulseEdgeButtonOn = true
     /// Bots Home's portraits and the Bot Chats they open (BotZoomSource).
     @Namespace private var botZoom
     /// The custom bar keeps a tab alive once it has been opened, so its
@@ -904,6 +906,18 @@ struct V2Shell: View {
     /// page in the list column, over the bar like Artifacts.
     private var pulseVisible: Bool {
         (selectedTab == .chats && chatsPath.last == .pulse) || (selectedTab == .bots && botsPath.last == .pulse)
+    }
+
+    /// The Pulse button on the screen's edge shows: this dashboard has
+    /// Pulse, the user hasn't turned it off, and the Pulse screen isn't the
+    /// one in front.
+    private var pulseEdgeButtonShown: Bool {
+        pulseEdgeButtonOn && appState.showsPulseScreen && !pulseVisible && selectedTab != .pulse
+    }
+
+    /// The tabs whose own lists don't read Pulse's feed.
+    private var pulseEdgeReadsFeed: Bool {
+        selectedTab != .chats && selectedTab != .bots && selectedTab != .pulse
     }
 
     /// What the window keeps for a launch after iOS ends Conduit: where
@@ -1479,6 +1493,21 @@ struct V2Shell: View {
         .overlay {
             if let strip {
                 stripTabs(strip, split: split)
+            }
+        }
+        .overlay {
+            // Pulse on the screen's edge, over every tab and pushed screen
+            // but the Pulse screen itself; a sheet or a call covers it.
+            if pulseEdgeButtonShown {
+                V2PulseEdgeButton()
+                    // Off the Chats and Bots tabs, whose lists read the feed
+                    // every minute (`PulseFeedReader`), the button reads it
+                    // so its count stays current there too.
+                    .background(
+                        PulseFeedReader()
+                            .transformEnvironment(\.v2Shell) { $0.isTabActive = pulseEdgeReadsFeed }
+                    )
+                    .transition(.opacity)
             }
         }
         .overlay(alignment: .top) {
