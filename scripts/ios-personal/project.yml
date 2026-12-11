@@ -1,0 +1,20 @@
+name: ConduitPersonal
+include:
+  - path: project.yml
+targets:
+  Conduit:
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: com.jarrekstar.conduit.personal
+        PRODUCT_NAME: Conduit Personal
+        CONDUIT_URL_SCHEME: conduit-personal
+        CODE_SIGN_ENTITLEMENTS: ""
+    # Keep the app's libraries and weak links, without embedded targets that
+    # need the App Store team's provisioning profiles or app groups.
+    dependencies:REPLACE:
+      - package: WebRTC
+      - package: SwiftMath
+      - sdk: ImagePlayground.framework
+        weak: true
+      - sdk: ActivityKit.framework
+        weak: true
