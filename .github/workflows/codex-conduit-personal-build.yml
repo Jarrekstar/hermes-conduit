@@ -1,0 +1,62 @@
+name: Conduit personal iOS build
+on:
+  push:
+    branches: [codex/conduit-personal-build]
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: xcode-27
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - name: Select Xcode
+        run: sudo --preserve-env=GITHUB_ENV bash scripts/ci-select-xcode.sh
+      - name: Install XcodeGen
+        run: brew install xcodegen
+      - name: Build unsigned device IPA
+        run: bash scripts/ios-personal-build.sh
+      - name: Show build diagnostics
+        if: failure()
+        run: tail -60 build/ios-personal/build.log
+      - name: Encrypt IPA for local pickup
+        run: |
+          cat > "$RUNNER_TEMP/recipient.pem" <<'PEM'
+          -----BEGIN CERTIFICATE-----
+          MIIEAjCCAmqgAwIBAgIUVh2qFz3AtQWalp5XgPsEaSIt/JowDQYJKoZIhvcNAQEL
+          BQAwITEfMB0GA1UEAwwWQ29uZHVpdCBQZXJzb25hbCBCdWlsZDAeFw0yNjEyMTEx
+          NTA5MDZaFw0yNjEyMTMxNTA5MDZaMCExHzAdBgNVBAMMFkNvbmR1aXQgUGVyc29u
+          YWwgQnVpbGQwggGiMA0GCSqGSIb3DQEBAQUAA4IBjwAwggGKAoIBgQCgLjkejvgU
+          kCUl4J5Afzhs4najkdLwamDnHfaHzeZg+wXJZz1oIPa+VtpMSP1x+SHn/51zVai0
+          WnpcQTP8QXeVmKx5i3+g490RpzSG/TxNLuaeXFALNLWkk3Xf2N+Ge/ot1Qv8e3LL
+          OQqLAXn4OsMniHo+/EoIXgBUDHqPCdNc33fbQgXbJjHYthrM+BcoOpj0fieTyrbT
+          I5AXF+qwS2ZWmKSrd7mG05WNMA3eknbcDWR5pwJ+8YZILI17ue3G5sDHCJaL4qIV
+          wTvkStC2sIQMPu51kFfo3m4QaY4O4xISuTaOQKtY4MIOy1LMg380bBAse8Tpj7r2
+          JdqzfEtapeqD84kcOn+SLDR0Uexl9VEmiRsJzRRipQUduWeYRm1cROCzijfkkhvQ
+          aOExARLvfCQWQIS6oLpcPzEjekDLV58W6rvmyByzXtSjJ6CL0iKlzdN46ZhIzF3K
+          yAdi773I/Gw688k5xOz4lnJFyPCPbutsJs6zEkC8iYIbDHN8l/+/AU0CAwEAAaMy
+          MDAwHQYDVR0OBBYEFCdAWCK1cKWkVW9ovELngrUKqzRAMA8GA1UdEwEB/wQFMAMB
+          Af8wDQYJKoZIhvcNAQELBQADggGBAEFx3j9rzaCu8ycthB+HMxvuLV1iv5I31/C4
+          8J+j9PCi81Et3VAebnDr2uSI1yIeduSMcivzpSArV4J2OJZbC3j4WsD06eQuaW7v
+          deiYT0bHSFOeMR3ekywgp4Qh2pxNqChaiQQw4KR3wYBd1JZ40Bt6U77k4nHrKCSY
+          UWdAgVSXWgOPgGsDCMtwohDd5BqzuOyqONQMm7T9oVLyyM55u1rT15hGdXFoasvF
+          q1EG9j7LGUmTUAondb6nHKSpn5N+ihAB01pxTJDJhRXKIApQny3h3SyViIFfwA8M
+          pNHtL0AScuTLqrK5CN+Q21lK/SHAvsgFclrNdZ1xAFJwGJyFaFgFP8JNKmzwX3QD
+          Q0QUOVzPwzdeNx94yfU+P5VJ5LdK7cbfVzSm0OcgqIMGavBMmK4PRDtmx7VOPh1T
+          XZNWyz1c0H5N6SVFMTbijkcSfqUqVHYHYPqG/Q7N20ipu+CNebxSapGlFLqVBR8q
+          pizqchj77WwP1yOTl71Al5+rxiSYlA==
+          -----END CERTIFICATE-----
+          PEM
+          openssl cms -encrypt -binary -aes-256-gcm -outform DER \
+            -in build/ios-personal/Conduit-Personal.ipa \
+            -out build/ios-personal/Conduit-Personal.ipa.cms "$RUNNER_TEMP/recipient.pem"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: conduit-personal-encrypted
+          path: build/ios-personal/Conduit-Personal.ipa.cms
+          if-no-files-found: error
+          retention-days: 1
