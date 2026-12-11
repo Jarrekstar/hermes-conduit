@@ -1,0 +1,51 @@
+name: Fork checks
+
+# The fork's merge gate (Jarrekstar/hermes-conduit): the Linux checks only.
+# Swift is built on the owner's Mac before an app PR merges; no macOS runner
+# here. "fork-gate" is the check an auto-merge waits for.
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+concurrency:
+  group: fork-checks-${{ github.event.pull_request.number || github.sha }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+jobs:
+  checks:
+    name: Linux checks
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Feature map
+        run: python3 scripts/check-feature-map.py --repo-root .
+      - name: Localization coverage
+        run: python3 scripts/check-l10n-coverage.py --repo-root .
+      - name: Settings search index
+        run: python3 scripts/settings_search_index.py --repo-root . check
+      - name: Test plan
+        run: python3 scripts/plan-tests.py validate --repo-root . --baseline scripts/test-timings.json
+      - name: Script tests
+        env:
+          CONDUIT_CI_SKIP_BASH_WRAPPER_TESTS: "1"
+        run: python3 -m unittest discover -s scripts/tests -p 'test_*.py'
+
+  fork-gate:
+    name: fork-gate
+    if: always()
+    needs: [checks]
+    runs-on: ubuntu-latest
+    steps:
+      - run: '[ "${{ needs.checks.result }}" = success ]'
