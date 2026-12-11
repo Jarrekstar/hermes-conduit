@@ -74,6 +74,7 @@ struct V2PulseEdgeButton: View {
             .overlay(shape.strokeBorder(unseen > 0 ? Color.conduitAccent.opacity(0.6) : Color.primary.opacity(0.08), lineWidth: 1))
             .overlay(alignment: leading ? .topTrailing : .topLeading) {
                 if unseen > 0 {
+                    // Fixed size: a count badge on the fixed-size edge tab; a larger Text Size would cover the tab.
                     Text(verbatim: unseen > 99 ? "99+" : "\(unseen)")
                         .font(.system(size: 11, weight: .bold))
                         .monospacedDigit()
