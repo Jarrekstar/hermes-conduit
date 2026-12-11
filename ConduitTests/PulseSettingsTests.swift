@@ -27,6 +27,27 @@ final class PulseSettingsTests: XCTestCase {
         XCTAssertEqual(try XCTUnwrap(PulseState(json: json(#"{"enabled": true}"#))).note, "")
     }
 
+    func testStateReadsTheExternalBrainsPushesAndDailyCards() throws {
+        let state = try XCTUnwrap(PulseState(json: json("""
+        {"enabled": true, "brain": {"mode": "external", "name": "Mr Frog"}, "pushes_per_day": 4, "pushes_per_day_set": true,
+         "brief": {"on": true, "time": "07:15", "sections": ["calendar", "weather", "gossip"]},
+         "wrapup": {"on": false, "time": "21:00", "sections": ["done", "open", "tomorrow", "held"]}}
+        """)))
+        XCTAssertEqual(state.pushesPerDay, 4)
+        XCTAssertTrue(state.pushesPerDaySet)
+        let brief = try XCTUnwrap(state.brainBrief)
+        XCTAssertEqual(brief.time, "07:15")
+        XCTAssertEqual(brief.sections, ["calendar", "weather"])  // an unknown section is left out
+        XCTAssertEqual(brief.field, "brain_brief")
+        XCTAssertEqual(brief.sections(with: "night", on: true), ["night", "calendar", "weather"])
+        XCTAssertEqual(brief.sections(with: "weather", on: false), ["calendar"])
+        XCTAssertEqual(state.brainWrapup?.on, false)
+        // An older plugin: no row at all.
+        let older = try XCTUnwrap(PulseState(json: json(#"{"enabled": true}"#)))
+        XCTAssertNil(older.pushesPerDay)
+        XCTAssertNil(older.brainBrief)
+    }
+
     func testStateSaysWhoThinksForPulse() throws {
         // A plugin with pulse_brain says who thinks; another assistant shows by the name it gave.
         let external = try XCTUnwrap(PulseState(json: json("""

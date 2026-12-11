@@ -214,6 +214,16 @@ struct PulseState: Equatable {
     /// reports, follow-ups, brief and look ahead take no turn, and its model
     /// and older-chats reading don't apply.
     var brainIsExternal: Bool { brain?.isExternal == true }
+    /// How many pushes a day the external brain may send (Settings >
+    /// Pulse's Pushes a day, notifier fork 0.254.0); nil from a plugin
+    /// without it.
+    var pushesPerDay: Int?
+    /// False while Pushes a day follows the nudge level.
+    var pushesPerDaySet = false
+    /// The external brain's morning briefing and evening wrap-up cards:
+    /// on or off, the time and the sections; nil from a plugin without them.
+    var brainBrief: PulseDailyCard?
+    var brainWrapup: PulseDailyCard?
 
     init() {}
 
@@ -282,6 +292,10 @@ struct PulseState: Equatable {
         followupTokensToday = PulseJSON.int(json["followup_tokens_today"]) ?? 0
         followupDailyTokensSet = PulseJSON.bool(json["followup_daily_tokens_set"]) ?? false
         brain = PulseBrain(json: json["brain"])
+        pushesPerDay = PulseJSON.int(json["pushes_per_day"])
+        pushesPerDaySet = PulseJSON.bool(json["pushes_per_day_set"]) ?? false
+        brainBrief = PulseDailyCard(json: json["brief"], kind: .brief)
+        brainWrapup = PulseDailyCard(json: json["wrapup"], kind: .wrapup)
         if let raw = json["model"] as? [String: Any], let name = raw["model"] as? String, !name.isEmpty {
             model = PulseModel(provider: raw["provider"] as? String ?? "", model: name)
         }
@@ -382,6 +396,75 @@ struct PulseBrain: Equatable {
     var choices: [(id: String, title: String)] {
         [(id: Self.pulse, title: AppLocalization.string("Pulse")),
          (id: Self.external, title: externalTitle)]
+    }
+}
+
+extension PulseState {
+    /// Changes the briefing (`.brief`) or the wrap-up (`.wrapup`) shown, when the plugin has it.
+    mutating func setDailyCard(_ kind: PulseDailyCard.Kind, _ edit: (inout PulseDailyCard) -> Void) {
+        switch kind {
+        case .brief: if var card = brainBrief { edit(&card); brainBrief = card }
+        case .wrapup: if var card = brainWrapup { edit(&card); brainWrapup = card }
+        }
+    }
+}
+
+/// The external brain's morning briefing or evening wrap-up card (GET
+/// /pulse's "brief" and "wrapup", notifier fork 0.254.0): whether it comes,
+/// when, and what it covers. PUT /pulse's "brain_brief" and "brain_wrapup"
+/// change any part; the briefing's time is Pulse's brief time.
+struct PulseDailyCard: Equatable {
+    enum Kind { case brief, wrapup }
+
+    static let maxPushesPerDay = 20
+
+    let kind: Kind
+    var on = true
+    /// "HH:MM".
+    var time = "08:00"
+    /// The sections it covers, of `allSections`, in their order.
+    var sections: [String] = []
+
+    init(kind: Kind, on: Bool = true, time: String = "08:00", sections: [String]? = nil) {
+        self.kind = kind
+        self.on = on
+        self.time = time
+        self.sections = sections ?? Self.allSections(kind)
+    }
+
+    init?(json: Any?, kind: Kind) {
+        guard let object = json as? [String: Any], let time = object["time"] as? String else { return nil }
+        self.kind = kind
+        on = PulseJSON.bool(object["on"]) ?? true
+        self.time = time
+        let all = Self.allSections(kind)
+        sections = (object["sections"] as? [String] ?? all).filter { all.contains($0) }
+    }
+
+    /// What the plugin takes for this card in PUT /pulse.
+    var field: String { kind == .brief ? "brain_brief" : "brain_wrapup" }
+
+    static func allSections(_ kind: Kind) -> [String] {
+        kind == .brief ? ["night", "calendar", "due", "weather"] : ["done", "open", "tomorrow", "held"]
+    }
+
+    static func sectionTitle(_ section: String) -> String {
+        switch section {
+        case "night": AppLocalization.string("What came in overnight", table: .pulse)
+        case "calendar": AppLocalization.string("Today's calendar", table: .pulse)
+        case "due": AppLocalization.string("What's due today", table: .pulse)
+        case "weather": AppLocalization.string("Weather, when it matters", table: .pulse)
+        case "done": AppLocalization.string("What got done today", table: .pulse)
+        case "open": AppLocalization.string("What's still open", table: .pulse)
+        case "tomorrow": AppLocalization.string("Tomorrow's first things", table: .pulse)
+        case "held": AppLocalization.string("What waits for the morning", table: .pulse)
+        default: section
+        }
+    }
+
+    /// `sections` with `section` turned on or off, in their order.
+    func sections(with section: String, on: Bool) -> [String] {
+        Self.allSections(kind).filter { $0 == section ? on : sections.contains($0) }
     }
 }
 
@@ -882,7 +965,8 @@ struct PulseClient {
     /// Any of enabled, memory, daily_report, report_profiles, excluded_profiles, report_times,
     /// brief_time, time_zone, model, nudge, memory_daily_tokens,
     /// followup_daily_tokens, note, quiet_days, quiet_until, night,
-    /// inbox_deadlines, look_first, where, spots, private_pushes and brain; answers with
+    /// inbox_deadlines, look_first, where, spots, private_pushes, brain,
+    /// pushes_per_day, brain_brief and brain_wrapup; answers with
     /// the new state.
     func update(_ changes: [String: Any]) async throws -> PulseState {
         let response = try await request(Self.path, "PUT", changes)

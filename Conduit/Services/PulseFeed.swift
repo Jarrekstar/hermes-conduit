@@ -71,6 +71,9 @@ struct PulseCard: Equatable, Identifiable {
     /// (notifier 0.235.0, "do_it_like"): Do it goes there first, ahead of
     /// Settings > Pulse's pick (Eric, 2026-12-05); nil with no such Do it.
     let doItLike: PulseDoItLike?
+    /// The smart Not now time an external brain suggests for its card
+    /// (notifier fork 0.254.0, "snooze"); nil on Pulse's own cards.
+    let snooze: PulseCardSnooze?
     /// Hermes' `messages.id` of the promise in its chat.
     let messageID: Int?
     let createdAt: Date?
@@ -148,6 +151,7 @@ struct PulseCard: Equatable, Identifiable {
         kanbanTask = object["kanban_task"] as? String
         doItElsewhere = (object["do_it_elsewhere"] as? String).flatMap { $0.isEmpty ? nil : $0 }
         doItLike = PulseDoItLike(json: object["do_it_like"])
+        snooze = PulseCardSnooze(json: object["snooze"])
         messageID = PulseJSON.int(object["message_id"])
         createdAt = PulseJSON.date(object["created_at"])
         seenAt = PulseJSON.date(object["seen_at"])
@@ -1291,8 +1295,15 @@ extension PulseClient {
     /// back; whether it changed, and when it comes back.
     @discardableResult
     func dismiss(card: Int, dismissed: Bool, until: PulseRest? = nil) async throws -> PulseDismissal {
+        try await dismiss(card: card, dismissed: dismissed, untilChoice: until?.rawValue)
+    }
+
+    /// Not now with the plugin's own name for the time: a PulseRest, or an
+    /// external brain card's PulseSnoozeChoice (fork 0.254.0).
+    @discardableResult
+    func dismiss(card: Int, dismissed: Bool, untilChoice: String?) async throws -> PulseDismissal {
         var body: [String: Any] = ["card": card, "dismissed": dismissed]
-        if let until { body["until"] = until.rawValue }
+        if let untilChoice { body["until"] = untilChoice }
         let response = try await request("\(Self.path)/dismiss", "POST", body)
         return PulseDismissal(changed: PulseJSON.bool(response["changed"]) ?? false,
                               restUntil: PulseJSON.date(response["rest_until"]))
@@ -1862,6 +1873,38 @@ extension AppState {
             }
         }
         return false
+    }
+}
+
+/// An external brain's suggested Not now time for one card (the feed's
+/// "snooze": {"at", "label"}, notifier fork 0.254.0).
+struct PulseCardSnooze: Equatable {
+    let at: Date
+    /// A few words in the brain's language, like "after your 3 pm meeting"; may be "".
+    let label: String
+
+    init?(json: Any?) {
+        guard let object = json as? [String: Any], let at = PulseJSON.date(object["at"]) else { return nil }
+        self.at = at
+        label = (object["label"] as? String)?.trimmingCharacters(in: .whitespacesAndNewlines) ?? ""
+    }
+}
+
+/// Not now's choices on an external brain's card that suggests a time:
+/// that time, in an hour, tonight (its evening wrap-up) or tomorrow
+/// (`until` on POST /pulse/dismiss: "suggested", "hour", "tonight", "tomorrow").
+struct PulseSnoozeChoice: Identifiable, Equatable {
+    let id: String
+    let title: String
+
+    static func choices(_ snooze: PulseCardSnooze, now: Date = Date()) -> [PulseSnoozeChoice] {
+        let suggested = snooze.label.isEmpty
+            ? AppLocalization.string("Bring it back at \(snooze.at.formatted(date: .omitted, time: .shortened))", table: .pulse)
+            : AppLocalization.string("Bring it back \(snooze.label)", table: .pulse)
+        return [PulseSnoozeChoice(id: "suggested", title: suggested),
+                PulseSnoozeChoice(id: "hour", title: AppLocalization.string("In an hour", table: .pulse)),
+                PulseSnoozeChoice(id: "tonight", title: AppLocalization.string("Tonight", table: .pulse)),
+                PulseSnoozeChoice(id: PulseRest.tomorrow.rawValue, title: PulseRest.tomorrow.title)]
     }
 }
 

@@ -401,8 +401,15 @@ struct V2PulsePage: View {
             titleVisibility: .visible,
             presenting: restCard
         ) { card in
-            ForEach(PulseRest.choices(night: page?.night, brief: page?.briefTime)) { rest in
-                Button(rest.title) { dismiss(card, true, until: rest) }
+            if let snooze = card.snooze {
+                // An external brain's card: its own suggested time first (fork 0.254.0).
+                ForEach(PulseSnoozeChoice.choices(snooze)) { choice in
+                    Button(choice.title) { dismiss(card, true, untilChoice: choice.id) }
+                }
+            } else {
+                ForEach(PulseRest.choices(night: page?.night, brief: page?.briefTime)) { rest in
+                    Button(rest.title) { dismiss(card, true, until: rest) }
+                }
             }
             // No Done on it (a whole report): the only way off the screen for good.
             if appState.canPutPulseCardAwayForGood(card) {
@@ -2339,6 +2346,10 @@ struct V2PulsePage: View {
     /// learned, until later today, tomorrow or next week when asked; the
     /// card moves at once.
     private func dismiss(_ card: PulseCard, _ dismissed: Bool, until: PulseRest? = nil) {
+        dismiss(card, dismissed, untilChoice: until?.rawValue)
+    }
+
+    private func dismiss(_ card: PulseCard, _ dismissed: Bool, untilChoice: String?) {
         finishingCards.insert(card.id)
         let dashboard = appState.pulseDashboardID
         let client = self.client
@@ -2346,7 +2357,7 @@ struct V2PulsePage: View {
         Task {
             defer { if appState.pulseDashboardID == dashboard { finishingCards.remove(card.id) } }
             do {
-                let answer = try await client.dismiss(card: card.id, dismissed: dismissed, until: until)
+                let answer = try await client.dismiss(card: card.id, dismissed: dismissed, untilChoice: untilChoice)
                 guard appState.pulseDashboardID == dashboard else { return }
                 guard answer.changed else { return await load(in: visit) }
                 withAnimation(ConduitMotion.ease(reduceMotion: UIAccessibility.isReduceMotionEnabled)) {
