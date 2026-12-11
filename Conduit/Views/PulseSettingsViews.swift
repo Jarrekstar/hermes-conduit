@@ -74,6 +74,7 @@ struct PulseSettingsPage: View {
                 if state.homeChat == nil { homeChatSection(state) }
                 if state.enabled {
                     let budgets = appState.notifierPlugin.reports(PulseClient.nudgeCapability)
+                    if let brain = state.brain, brain.offersChoice { brainSection(brain) }
                     speakUpSection(state, budgets: budgets)
                     if !appState.pulseDoItBotChoices.isEmpty || appState.pulseDoItBotSaved { doItSection }
                     let quiet = appState.notifierPlugin.reports(PulseClient.quietCapability)
@@ -81,10 +82,13 @@ struct PulseSettingsPage: View {
                     if quiet || hours { quietSection(state, quiet: quiet, hours: hours) }
                     if appState.notifierPlugin.reports(PulseClient.noteCapability) { noteSection(state) }
                     readsSection(state)
-                    if state.memory || state.backfill.phase != .none {
+                    // Pulse's own reading and turns: with another brain thinking they don't run.
+                    if !state.brainIsExternal, state.memory || state.backfill.phase != .none {
                         backfillSection(state)
                     }
-                    if appState.notifierPlugin.reports(PulseClient.modelCapability) { modelSection(state) }
+                    if !state.brainIsExternal, appState.notifierPlugin.reports(PulseClient.modelCapability) {
+                        modelSection(state)
+                    }
                     behindTheScenesSection(state, budgets: budgets)
                 }
             } else if let loadError {
@@ -149,9 +153,15 @@ struct PulseSettingsPage: View {
 
     private func overviewSection(_ state: PulseState) -> some View {
         ConduitSettingsSection(title: AppLocalization.string("Pulse"), symbol: "waveform.path.ecg", tint: .conduitAura) {
-            Text("Pulse reads your chats, keeps track of what you and Hermes said you'd do, and brings things up as cards on the Pulse screen.")
-                .scaledFont(.footnote)
-                .foregroundStyle(.secondary)
+            Group {
+                if state.enabled, state.brainIsExternal, let brain = state.brain {
+                    Text(verbatim: AppLocalization.string("\(brain.externalTitle) thinks for Pulse: it brings things up as cards on the Pulse screen and follows the settings below.", table: .pulse))
+                } else {
+                    Text("Pulse reads your chats, keeps track of what you and Hermes said you'd do, and brings things up as cards on the Pulse screen.")
+                }
+            }
+            .scaledFont(.footnote)
+            .foregroundStyle(.secondary)
             Toggle("Pulse", isOn: Binding(
                 get: { state.enabled },
                 set: { on in changeWatching(["enabled": on]) { $0.enabled = on } }
@@ -222,6 +232,44 @@ struct PulseSettingsPage: View {
                 Text(verbatim: errorMessage)
                     .scaledFont(.caption)
                     .foregroundStyle(.red)
+            }
+        }
+    }
+
+    /// Who thinks for Pulse (plugin `pulse_brain`): Pulse's own brain, or
+    /// another assistant on the host that attached as its brain. Either way
+    /// the Pulse screen, its buttons, the notifications and the settings
+    /// here stay; with the other one Pulse's own turns stop.
+    private func brainSection(_ brain: PulseBrain) -> some View {
+        ConduitSettingsSection(title: AppLocalization.string("Who thinks for Pulse", table: .pulse), symbol: "brain", tint: .conduitAura) {
+            ConduitMenuPicker(
+                value: brain.mode,
+                choices: brain.choices,
+                onSelect: { picked in
+                    guard picked != brain.mode else { return }
+                    Haptics.selection()
+                    change(["brain": picked]) { $0.brain?.mode = picked }
+                }
+            ) {
+                Text(verbatim: AppLocalization.string("Thinks for Pulse", table: .pulse)).foregroundStyle(.secondary)
+            }
+            .disabled(working)
+            .accessibilityIdentifier("settings.pulse.brain")
+            Group {
+                if brain.isExternal {
+                    Text(verbatim: AppLocalization.string("\(brain.externalTitle) reads your chats and decides what comes up. Pulse's own memory reading, looks, follow-ups and morning brief wait, and its model isn't used.", table: .pulse))
+                } else {
+                    Text(verbatim: AppLocalization.string("\(brain.externalTitle) on this host can think for Pulse instead. Its cards, suggestions and notifications come to the Pulse screen as Pulse's do.", table: .pulse))
+                }
+            }
+            .scaledFont(.caption)
+            .foregroundStyle(.secondary)
+            if brain.isExternal, !brain.problem.isEmpty {
+                // The plugin's own words, in English, as the Pulse screen's warning shows them.
+                Text(verbatim: brain.problem)
+                    .scaledFont(.caption)
+                    .foregroundStyle(.orange)
+                    .accessibilityIdentifier("settings.pulse.brain-problem")
             }
         }
     }

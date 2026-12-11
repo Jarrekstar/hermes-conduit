@@ -207,6 +207,13 @@ struct PulseState: Equatable {
     var followupTokensToday = 0
     /// False while follow-ups' budget goes with the nudge level.
     var followupDailyTokensSet = false
+    /// Who thinks for Pulse: its own brain, or another assistant on the host
+    /// (a plugin with `pulse_brain`); nil from a plugin that has no choice.
+    var brain: PulseBrain?
+    /// Another assistant thinks for Pulse: Pulse's own memory reading,
+    /// reports, follow-ups, brief and look ahead take no turn, and its model
+    /// and older-chats reading don't apply.
+    var brainIsExternal: Bool { brain?.isExternal == true }
 
     init() {}
 
@@ -274,6 +281,7 @@ struct PulseState: Equatable {
         followupDailyTokens = PulseJSON.int(json["followup_daily_tokens"]) ?? 0
         followupTokensToday = PulseJSON.int(json["followup_tokens_today"]) ?? 0
         followupDailyTokensSet = PulseJSON.bool(json["followup_daily_tokens_set"]) ?? false
+        brain = PulseBrain(json: json["brain"])
         if let raw = json["model"] as? [String: Any], let name = raw["model"] as? String, !name.isEmpty {
             model = PulseModel(provider: raw["provider"] as? String ?? "", model: name)
         }
@@ -316,6 +324,64 @@ struct PulseState: Equatable {
         if leftOut { excluded.append(name) } else { read.append(name) }
         excludedProfiles = excluded
         otherProfiles = read
+    }
+}
+
+/// Who thinks for Pulse (GET /pulse's "brain", the plugin's pulse_brain):
+/// Pulse's own brain, or another assistant on the host that puts its cards
+/// on the Pulse screen and reads the settings here. PUT /pulse's "brain"
+/// picks it.
+struct PulseBrain: Equatable {
+    static let pulse = "pulse"
+    static let external = "external"
+
+    /// "pulse" or "external".
+    var mode = Self.pulse
+    /// The assistant that attached as the external brain, as it named
+    /// itself; "" when none has.
+    var name = ""
+    /// When that assistant last checked in.
+    var seenAt: Date?
+    /// It picked, and it's missing or hasn't checked in lately.
+    var stale = false
+    /// Why, in the plugin's own words (English); "" while it's fine.
+    var problem = ""
+
+    init(mode: String = Self.pulse, name: String = "", seenAt: Date? = nil, stale: Bool = false, problem: String = "") {
+        self.mode = mode
+        self.name = name
+        self.seenAt = seenAt
+        self.stale = stale
+        self.problem = problem
+    }
+
+    /// Nil unless the plugin says who thinks.
+    init?(json: Any?) {
+        guard let object = json as? [String: Any],
+              let mode = object["mode"] as? String, mode == Self.pulse || mode == Self.external else { return nil }
+        self.mode = mode
+        name = (object["name"] as? String)?.trimmingCharacters(in: .whitespacesAndNewlines) ?? ""
+        seenAt = PulseJSON.date(object["seen_at"])
+        stale = PulseJSON.bool(object["stale"]) ?? false
+        problem = (object["problem"] as? String)?.trimmingCharacters(in: .whitespacesAndNewlines) ?? ""
+    }
+
+    var isExternal: Bool { mode == Self.external }
+
+    /// The choice is offered once an assistant has attached, or while the
+    /// external brain is picked (to switch back): picking one that isn't
+    /// there would leave Pulse with no one thinking.
+    var offersChoice: Bool { isExternal || !name.isEmpty }
+
+    /// The other assistant as Settings names it.
+    var externalTitle: String {
+        name.isEmpty ? AppLocalization.string("Another assistant", table: .pulse) : name
+    }
+
+    /// The picker's choices: Pulse itself, then the assistant on the host.
+    var choices: [(id: String, title: String)] {
+        [(id: Self.pulse, title: AppLocalization.string("Pulse")),
+         (id: Self.external, title: externalTitle)]
     }
 }
 
@@ -816,7 +882,7 @@ struct PulseClient {
     /// Any of enabled, memory, daily_report, report_profiles, excluded_profiles, report_times,
     /// brief_time, time_zone, model, nudge, memory_daily_tokens,
     /// followup_daily_tokens, note, quiet_days, quiet_until, night,
-    /// inbox_deadlines, look_first, where, spots and private_pushes; answers with
+    /// inbox_deadlines, look_first, where, spots, private_pushes and brain; answers with
     /// the new state.
     func update(_ changes: [String: Any]) async throws -> PulseState {
         let response = try await request(Self.path, "PUT", changes)

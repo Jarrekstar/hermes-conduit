@@ -27,6 +27,38 @@ final class PulseSettingsTests: XCTestCase {
         XCTAssertEqual(try XCTUnwrap(PulseState(json: json(#"{"enabled": true}"#))).note, "")
     }
 
+    func testStateSaysWhoThinksForPulse() throws {
+        // A plugin with pulse_brain says who thinks; another assistant shows by the name it gave.
+        let external = try XCTUnwrap(PulseState(json: json("""
+        {"enabled": true, "brain": {"mode": "external", "name": " Mr Frog ", "seen_at": 1765300000.5,
+         "stale": true, "problem": "Mr Frog hasn't checked in with Pulse lately, so nothing new comes to the screen."}}
+        """)))
+        let brain = try XCTUnwrap(external.brain)
+        XCTAssertTrue(external.brainIsExternal)
+        XCTAssertEqual(brain.name, "Mr Frog")
+        XCTAssertEqual(brain.seenAt, Date(timeIntervalSince1970: 1_765_300_000.5))
+        XCTAssertTrue(brain.stale)
+        XCTAssertTrue(brain.problem.hasPrefix("Mr Frog hasn't checked in"))
+        XCTAssertTrue(brain.offersChoice)
+        XCTAssertEqual(brain.choices.map(\.id), [PulseBrain.pulse, PulseBrain.external])
+        XCTAssertEqual(brain.choices.last?.title, "Mr Frog")
+        // Pulse's own brain, with an assistant attached that the user can pick.
+        let attached = try XCTUnwrap(PulseState(json: json(#"{"enabled": true, "brain": {"mode": "pulse", "name": "Mr Frog", "seen_at": null, "stale": false, "problem": ""}}"#)))
+        XCTAssertFalse(attached.brainIsExternal)
+        XCTAssertEqual(attached.brain?.offersChoice, true)
+        // No assistant attached: nothing to pick, so Settings shows no choice.
+        let alone = try XCTUnwrap(PulseState(json: json(#"{"enabled": true, "brain": {"mode": "pulse", "name": ""}}"#)))
+        XCTAssertEqual(alone.brain?.offersChoice, false)
+        // Picked with no assistant there yet: the choice stays, to switch back.
+        let missing = try XCTUnwrap(PulseState(json: json(#"{"enabled": true, "brain": {"mode": "external", "name": ""}}"#)))
+        XCTAssertEqual(missing.brain?.offersChoice, true)
+        XCTAssertFalse(try XCTUnwrap(missing.brain).externalTitle.isEmpty)
+        // An older plugin, or a mode this app doesn't know: no choice at all.
+        XCTAssertNil(try XCTUnwrap(PulseState(json: json(#"{"enabled": true}"#))).brain)
+        XCTAssertNil(try XCTUnwrap(PulseState(json: json(#"{"enabled": true, "brain": {"mode": "other"}}"#))).brain)
+        XCTAssertFalse(try XCTUnwrap(PulseState(json: json(#"{"enabled": true}"#))).brainIsExternal)
+    }
+
     func testStateNamesTheProfilePulseRunsIn() throws {
         // Issue 1681: Set up Pulse makes the chat in the profile Pulse names.
         XCTAssertEqual(try XCTUnwrap(PulseState(json: json(#"{"enabled": true, "profile": "rei-ii"}"#))).profile, "rei-ii")
