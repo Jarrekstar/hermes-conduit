@@ -27840,6 +27840,498 @@
           }
         }
       }
+    },
+    "%@ thinks for Pulse: it brings things up as cards on the Pulse screen and follows the settings below." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ denkt für Pulse: Es zeigt Dinge als Karten auf dem Pulse-Bildschirm und folgt den Einstellungen unten."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ piensa por Pulse: muestra cosas como tarjetas en la pantalla de Pulse y sigue los ajustes de abajo."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ réfléchit pour Pulse : il présente les choses en cartes sur l’écran Pulse et suit les réglages ci-dessous."
+          }
+        },
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ berpikir untuk Pulse: ia menampilkan hal-hal sebagai kartu di layar Pulse dan mengikuti pengaturan di bawah."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ pensa per Pulse: mostra le cose come schede nella schermata di Pulse e segue le impostazioni qui sotto."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ が Pulse の代わりに考えます。Pulse 画面にカードとして表示し、下の設定に従います。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@이(가) Pulse 대신 생각합니다. Pulse 화면에 카드로 띄우고 아래 설정을 따릅니다."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ myśli za Pulse: pokazuje sprawy jako karty na ekranie Pulse i stosuje się do ustawień poniżej."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ pensa pelo Pulse: mostra as coisas como cartões na tela do Pulse e segue os ajustes abaixo."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ думает за Pulse: показывает всё карточками на экране Pulse и следует настройкам ниже."
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ Pulse için düşünüyor: konuları Pulse ekranında kart olarak gösterir ve aşağıdaki ayarlara uyar."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ 替 Pulse 思考：它把事情以卡片形式放到 Pulse 屏幕上，并遵循下面的设置。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ 替 Pulse 思考：它把事情以卡片形式放到 Pulse 畫面上，並遵循下方的設定。"
+          }
+        }
+      }
+    },
+    "Who thinks for Pulse" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Wer für Pulse denkt"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Quién piensa por Pulse"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Qui réfléchit pour Pulse"
+          }
+        },
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Siapa yang berpikir untuk Pulse"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Chi pensa per Pulse"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pulse の考え手"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pulse를 위해 생각하는 주체"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kto myśli za Pulse"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Quem pensa pelo Pulse"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Кто думает за Pulse"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pulse için kim düşünüyor"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "谁替 Pulse 思考"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "誰替 Pulse 思考"
+          }
+        }
+      }
+    },
+    "Thinks for Pulse" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Denkt für Pulse"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Piensa por Pulse"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Réfléchit pour Pulse"
+          }
+        },
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Berpikir untuk Pulse"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pensa per Pulse"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pulse の考え手"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "생각하는 주체"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Myśli za Pulse"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pensa pelo Pulse"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Думает за Pulse"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pulse için düşünen"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "替 Pulse 思考"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "替 Pulse 思考"
+          }
+        }
+      }
+    },
+    "%@ reads your chats and decides what comes up. Pulse's own memory reading, looks, follow-ups and morning brief wait, and its model isn't used." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ liest deine Chats und entscheidet, was angezeigt wird. Pulses eigenes Lesen fürs Gedächtnis, seine Durchsichten, Nachfragen und das Morgen-Briefing pausieren, und sein Modell wird nicht genutzt."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ lee tus chats y decide qué se muestra. La lectura de memoria propia de Pulse, sus repasos, seguimientos y resumen matinal esperan, y su modelo no se usa."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ lit vos discussions et décide de ce qui apparaît. La lecture de mémoire de Pulse, ses passages en revue, ses relances et son briefing du matin sont en pause, et son modèle n’est pas utilisé."
+          }
+        },
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ membaca obrolan Anda dan memutuskan apa yang muncul. Pembacaan memori Pulse sendiri, tinjauannya, tindak lanjut, dan ringkasan pagi menunggu, dan modelnya tidak dipakai."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ legge le tue chat e decide cosa mostrare. La lettura della memoria di Pulse, le sue revisioni, i promemoria di verifica e il riepilogo del mattino restano in attesa, e il suo modello non viene usato."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ がチャットを読み、何を表示するかを決めます。Pulse 自身のメモリ読み込み、見直し、フォローアップ、朝のブリーフは待機し、Pulse のモデルは使われません。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@이(가) 채팅을 읽고 무엇을 띄울지 정합니다. Pulse 자체의 메모리 읽기, 살펴보기, 후속 확인, 아침 브리핑은 대기하며 Pulse의 모델은 사용되지 않습니다."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ czyta Twoje czaty i decyduje, co się pojawi. Własne czytanie pamięci przez Pulse, jego przeglądy, przypomnienia i poranne podsumowanie czekają, a jego model nie jest używany."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ lê suas conversas e decide o que aparece. A leitura de memória do próprio Pulse, suas revisões, acompanhamentos e resumo da manhã ficam em espera, e o modelo dele não é usado."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ читает ваши чаты и решает, что показать. Собственное чтение памяти Pulse, его просмотры, напоминания и утренняя сводка ждут, а его модель не используется."
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ sohbetlerini okur ve neyin gösterileceğine karar verir. Pulse'un kendi bellek okuması, gözden geçirmeleri, takipleri ve sabah özeti bekler; modeli kullanılmaz."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ 会阅读你的聊天并决定显示什么。Pulse 自己的记忆读取、查看、跟进和晨间简报会暂停，也不会使用它的模型。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ 會閱讀你的聊天並決定顯示什麼。Pulse 自己的記憶讀取、查看、追蹤和晨間簡報會暫停，也不會使用它的模型。"
+          }
+        }
+      }
+    },
+    "%@ on this host can think for Pulse instead. Its cards, suggestions and notifications come to the Pulse screen as Pulse's do." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ auf diesem Host kann stattdessen für Pulse denken. Seine Karten, Vorschläge und Mitteilungen kommen wie die von Pulse auf den Pulse-Bildschirm."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ en este host puede pensar por Pulse en su lugar. Sus tarjetas, sugerencias y notificaciones llegan a la pantalla de Pulse como las de Pulse."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ sur cet hôte peut réfléchir pour Pulse à sa place. Ses cartes, suggestions et notifications arrivent sur l’écran Pulse comme celles de Pulse."
+          }
+        },
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ di host ini bisa berpikir untuk Pulse sebagai gantinya. Kartu, saran, dan notifikasinya masuk ke layar Pulse seperti milik Pulse."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ su questo host può pensare per Pulse al suo posto. Le sue schede, i suggerimenti e le notifiche arrivano nella schermata di Pulse come quelli di Pulse."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "このホストの %@ が Pulse の代わりに考えることもできます。そのカード、提案、通知は Pulse のものと同じように Pulse 画面に届きます。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "이 호스트의 %@이(가) 대신 Pulse를 위해 생각할 수 있습니다. 그 카드, 제안, 알림은 Pulse의 것처럼 Pulse 화면에 표시됩니다."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ na tym hoście może myśleć za Pulse zamiast niego. Jego karty, sugestie i powiadomienia trafiają na ekran Pulse tak jak te od Pulse."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ neste host pode pensar pelo Pulse no lugar dele. Seus cartões, sugestões e notificações chegam à tela do Pulse como os do Pulse."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ на этом хосте может думать за Pulse вместо него. Его карточки, предложения и уведомления приходят на экран Pulse так же, как от Pulse."
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bu sunucudaki %@ bunun yerine Pulse için düşünebilir. Kartları, önerileri ve bildirimleri Pulse'unkiler gibi Pulse ekranına gelir."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "此主机上的 %@ 可以代替 Pulse 思考。它的卡片、建议和通知会像 Pulse 的一样出现在 Pulse 屏幕上。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "此主機上的 %@ 可以代替 Pulse 思考。它的卡片、建議和通知會像 Pulse 的一樣出現在 Pulse 畫面上。"
+          }
+        }
+      }
+    },
+    "Another assistant" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ein anderer Assistent"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Otro asistente"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Un autre assistant"
+          }
+        },
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Asisten lain"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Un altro assistente"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "別のアシスタント"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "다른 어시스턴트"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Inny asystent"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Outro assistente"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Другой ассистент"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Başka bir asistan"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "其他助手"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "其他助理"
+          }
+        }
+      }
     }
   },
   "version" : "1.0"
