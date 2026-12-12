@@ -2742,7 +2742,7 @@ final class PulseFeedTests: XCTestCase {
     }
 
     func testExternalPulseActionSendsTheCardAndReferenceOnly() async throws {
-        let payload = json(#"{"id": 9, "external_action":{"ref":"one", "label":"Turn off", "state":"offered"}}"#)
+        let payload = try json(#"{"id": 9, "external_action":{"ref":"one", "label":"Turn off", "state":"offered"}}"#)
         let card = try XCTUnwrap(PulseCard(json: payload))
         let action = try XCTUnwrap(card.externalAction)
         XCTAssertEqual(action.label, "Turn off")
