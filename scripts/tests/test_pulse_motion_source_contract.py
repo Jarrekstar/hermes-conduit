@@ -14,10 +14,18 @@ LIVE = "ConduitMotion.ease(reduceMotion: UIAccessibility.isReduceMotionEnabled)"
 ENVIRONMENT = "ConduitMotion.ease(reduceMotion: reduceMotion)"
 
 
-def function(source, name):
-    start = source.index(f"private func {name}(")
-    end = source.find("\n    private ", start + 1)
-    return source[start:end if end != -1 else len(source)]
+def function(source, name, awaiting=None):
+    signature = re.escape(f"private func {name}(")
+    bodies = []
+    for match in re.finditer(signature, source):
+        start = match.start()
+        end = source.find("\n    private ", start + 1)
+        body = source[start:end if end != -1 else len(source)]
+        if awaiting is None or f"try await {awaiting}" in body:
+            bodies.append(body)
+    if len(bodies) != 1:
+        raise AssertionError(f"Expected one {name} implementation awaiting {awaiting!r}, found {len(bodies)}")
+    return bodies[0]
 
 
 class PulseMotionSourceContractTests(unittest.TestCase):
@@ -52,7 +60,7 @@ class PulseMotionSourceContractTests(unittest.TestCase):
                            ("dismissProposal", "client.dismissProposal"),
                            ("doIt", "client.acted")):
             with self.subTest(action=name):
-                body = function(self.source, name)
+                body = function(self.source, name, awaiting=call)
                 self.assertLess(body.index(f"try await {call}"), body.index(f"withAnimation({LIVE})"))
                 self.assertNotIn(ENVIRONMENT, body)
 
@@ -61,7 +69,7 @@ class PulseMotionSourceContractTests(unittest.TestCase):
         for name, call in (("rate", "client.rate"), ("dismiss", "client.dismiss"),
                            ("markDone", "client.markDone")):
             with self.subTest(action=name):
-                body = function(self.source, name)
+                body = function(self.source, name, awaiting=call)
                 self.assertLess(body.index(f"try await {call}"), body.index("showUndo("))
                 self.assertNotIn(ENVIRONMENT, body)
 

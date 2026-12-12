@@ -2740,6 +2740,16 @@ final class PulseFeedTests: XCTestCase {
         XCTAssertEqual(outcome, .sent)
         XCTAssertEqual(created, "Renew the insurance")
     }
+
+    func testAnExternalBrainsCardOffersItsOwnNotNowTimes() throws {
+        let card = try XCTUnwrap(PulseCard(json: json(#"{"id": 9, "kind": "noticed", "subject": "frog:item:1", "snooze": {"at": 1765300000, "label": "after your 3 pm meeting"}}"#)))
+        let snooze = try XCTUnwrap(card.snooze)
+        XCTAssertEqual(snooze.at, Date(timeIntervalSince1970: 1_765_300_000))
+        let choices = PulseSnoozeChoice.choices(snooze)
+        XCTAssertEqual(choices.map(\.id), ["suggested", "hour", "tonight", "tomorrow"])
+        XCTAssertTrue(choices[0].title.contains("after your 3 pm meeting"))
+        XCTAssertNil(try XCTUnwrap(PulseCard(json: json(#"{"id": 10, "kind": "noticed"}"#))).snooze)
+    }
 }
 
 /// Holds a bot list read until the test lets it go.

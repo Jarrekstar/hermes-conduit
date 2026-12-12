@@ -75,6 +75,8 @@ struct PulseSettingsPage: View {
                 if state.enabled {
                     let budgets = appState.notifierPlugin.reports(PulseClient.nudgeCapability)
                     if let brain = state.brain, brain.offersChoice { brainSection(brain) }
+                    // The external brain's own: Pushes a day, the briefing and the wrap-up (fork 0.254.0).
+                    if state.brainIsExternal, state.pushesPerDay != nil { brainDaySection(state) }
                     speakUpSection(state, budgets: budgets)
                     if !appState.pulseDoItBotChoices.isEmpty || appState.pulseDoItBotSaved { doItSection }
                     let quiet = appState.notifierPlugin.reports(PulseClient.quietCapability)
@@ -270,6 +272,82 @@ struct PulseSettingsPage: View {
                     .scaledFont(.caption)
                     .foregroundStyle(.orange)
                     .accessibilityIdentifier("settings.pulse.brain-problem")
+            }
+        }
+    }
+
+    /// What the assistant thinking for Pulse sends each day: how many
+    /// pushes, and its morning briefing and evening wrap-up cards (when, and
+    /// what they cover). It reads them from the plugin each time it decides.
+    private func brainDaySection(_ state: PulseState) -> some View {
+        let name = state.brain?.externalTitle ?? AppLocalization.string("Another assistant", table: .pulse)
+        let pushes = state.pushesPerDay ?? 0
+        return ConduitSettingsSection(title: AppLocalization.string("Pushes and daily cards", table: .pulse), symbol: "bell.and.waves.left.and.right", tint: .conduitAccent) {
+            Stepper(value: Binding(
+                get: { pushes },
+                set: { picked in
+                    let count = min(max(picked, 0), PulseDailyCard.maxPushesPerDay)
+                    guard count != pushes else { return }
+                    Haptics.selection()
+                    change(["pushes_per_day": count]) { $0.pushesPerDay = count; $0.pushesPerDaySet = true }
+                }
+            ), in: 0...PulseDailyCard.maxPushesPerDay) {
+                Text(verbatim: AppLocalization.string("Pushes a day: \(String(pushes))", table: .pulse))
+            }
+            .disabled(working)
+            .accessibilityIdentifier("settings.pulse.pushes-per-day")
+            Text(verbatim: state.pushesPerDaySet
+                 ? AppLocalization.string("\(name) sends at most this many notifications a day; the rest wait on the Pulse screen. Something truly urgent can still come through.", table: .pulse)
+                 : AppLocalization.string("Set by How often until you change it. \(name) sends at most this many notifications a day; the rest wait on the Pulse screen.", table: .pulse))
+                .scaledFont(.caption)
+                .foregroundStyle(.secondary)
+            if let brief = state.brainBrief { dailyCardRows(brief, title: AppLocalization.string("Morning briefing", table: .pulse)) }
+            if let wrapup = state.brainWrapup { dailyCardRows(wrapup, title: AppLocalization.string("Evening wrap-up", table: .pulse)) }
+        }
+    }
+
+    /// One daily card's switch, time and sections.
+    @ViewBuilder
+    private func dailyCardRows(_ card: PulseDailyCard, title: String) -> some View {
+        let id = card.kind == .brief ? "brief" : "wrapup"
+        Toggle(isOn: Binding(
+            get: { card.on },
+            set: { on in change([card.field: ["on": on]]) { $0.setDailyCard(card.kind) { $0.on = on } } }
+        )) {
+            Text(verbatim: title)
+        }
+        .disabled(working)
+        .accessibilityIdentifier("settings.pulse.\(id)")
+        if card.on {
+            DatePicker(
+                AppLocalization.string("Comes at", table: .pulse),
+                selection: Binding(
+                    get: { PulseReportTime.date(card.time) },
+                    set: { date in
+                        let time = PulseReportTime.text(from: date)
+                        guard time != card.time else { return }
+                        change([card.field: ["time": time]]) { shown in
+                            shown.setDailyCard(card.kind) { $0.time = time }
+                            if card.kind == .brief { shown.briefTime = time }
+                        }
+                    }
+                ),
+                displayedComponents: .hourAndMinute
+            )
+            .disabled(working)
+            .accessibilityIdentifier("settings.pulse.\(id)-time")
+            ForEach(PulseDailyCard.allSections(card.kind), id: \.self) { section in
+                Toggle(isOn: Binding(
+                    get: { card.sections.contains(section) },
+                    set: { on in
+                        let next = card.sections(with: section, on: on)
+                        change([card.field: ["sections": next]]) { $0.setDailyCard(card.kind) { $0.sections = next } }
+                    }
+                )) {
+                    Text(verbatim: PulseDailyCard.sectionTitle(section))
+                }
+                .disabled(working)
+                .accessibilityIdentifier("settings.pulse.\(id)-\(section)")
             }
         }
     }
