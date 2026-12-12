@@ -74,6 +74,8 @@ struct PulseCard: Equatable, Identifiable {
     /// The smart Not now time an external brain suggests for its card
     /// (notifier fork 0.254.0, "snooze"); nil on Pulse's own cards.
     let snooze: PulseCardSnooze?
+    /// One approved action the external brain keeps on its host.
+    let externalAction: PulseExternalAction?
     /// Hermes' `messages.id` of the promise in its chat.
     let messageID: Int?
     let createdAt: Date?
@@ -152,6 +154,7 @@ struct PulseCard: Equatable, Identifiable {
         doItElsewhere = (object["do_it_elsewhere"] as? String).flatMap { $0.isEmpty ? nil : $0 }
         doItLike = PulseDoItLike(json: object["do_it_like"])
         snooze = PulseCardSnooze(json: object["snooze"])
+        externalAction = PulseExternalAction(json: object["external_action"])
         messageID = PulseJSON.int(object["message_id"])
         createdAt = PulseJSON.date(object["created_at"])
         seenAt = PulseJSON.date(object["seen_at"])
@@ -1290,6 +1293,11 @@ extension PulseClient {
         _ = try await request("\(Self.path)/acted", "POST", body)
     }
 
+    func runExternalAction(card: Int, ref: String) async throws -> Bool {
+        let response = try await request("\(Self.path)/external-action", "POST", ["card": card, "ref": ref])
+        return PulseJSON.bool(response["queued"]) ?? false
+    }
+
     /// Not now: swipes a card away (nothing learned) until later today,
     /// tomorrow or next week (`until`, 0.78.3), or for good, or puts it
     /// back; whether it changed, and when it comes back.
@@ -1873,6 +1881,24 @@ extension AppState {
             }
         }
         return false
+    }
+}
+
+struct PulseExternalAction: Equatable {
+    enum State: String, Equatable { case offered, queued, claimed, succeeded, failed, unknown, unavailable }
+
+    let ref: String
+    let label: String
+    let state: State
+
+    init?(json: Any?) {
+        guard let object = json as? [String: Any],
+              let ref = object["ref"] as? String, !ref.isEmpty,
+              let label = object["label"] as? String, !label.isEmpty,
+              let raw = object["state"] as? String, let state = State(rawValue: raw) else { return nil }
+        self.ref = ref
+        self.label = label
+        self.state = state
     }
 }
 
