@@ -2741,6 +2741,25 @@ final class PulseFeedTests: XCTestCase {
         XCTAssertEqual(created, "Renew the insurance")
     }
 
+    func testExternalPulseActionSendsTheCardAndReferenceOnly() async throws {
+        let payload = try json(#"{"id": 9, "external_action":{"ref":"one", "label":"Turn off", "state":"offered"}}"#)
+        let card = try XCTUnwrap(PulseCard(json: payload))
+        let action = try XCTUnwrap(card.externalAction)
+        XCTAssertEqual(action.label, "Turn off")
+        XCTAssertEqual(action.state, .offered)
+        let client = PulseClient { path, method, body in
+            XCTAssertTrue(path.hasSuffix("/pulse/external-action"))
+            XCTAssertEqual(method, "POST")
+            XCTAssertEqual(body?.keys.sorted(), ["card", "ref"])
+            XCTAssertEqual(body?["card"] as? Int, 9)
+            XCTAssertEqual(body?["ref"] as? String, "one")
+            return ["ok": true, "queued": true]
+        }
+        let queued = try await client.runExternalAction(card: card.id, ref: action.ref)
+        XCTAssertTrue(queued)
+        XCTAssertNil(try XCTUnwrap(PulseCard(json: json(#"{"id": 10, "kind": "noticed"}"#))).externalAction)
+    }
+
     func testAnExternalBrainsCardOffersItsOwnNotNowTimes() throws {
         let card = try XCTUnwrap(PulseCard(json: json(#"{"id": 9, "kind": "noticed", "subject": "frog:item:1", "snooze": {"at": 1765300000, "label": "after your 3 pm meeting"}}"#)))
         let snooze = try XCTUnwrap(card.snooze)

@@ -1497,7 +1497,7 @@ struct V2PulsePage: View {
 
     /// The buttons a card shows beside its thumbs.
     private struct ShownButtons {
-        enum DoIt { case hidden, ask(PulseLook.Action), act }
+        enum DoIt { case hidden, ask(PulseLook.Action), act, external(PulseExternalAction) }
         var doIt: DoIt = .hidden
         var done = false
         var extras: [PulseLook.Action] = []
@@ -1511,8 +1511,10 @@ struct V2PulsePage: View {
 
     private func shownButtons(_ card: PulseCard, untold: Bool) -> ShownButtons {
         var shown = ShownButtons()
-        // A pick's Ask takes Do it's place, with its own words (0.150.0).
-        if !untold, let ask = card.look?.ask, appState.canAskFromPulseCard(card) {
+        // A pick's Ask takes Do it's place when there is no direct card action.
+        if let action = card.externalAction, !card.isCleared {
+            shown.doIt = .external(action)
+        } else if !untold, let ask = card.look?.ask, appState.canAskFromPulseCard(card) {
             shown.doIt = .ask(ask)
         } else if !untold, appState.canActOnPulseCard(card) {
             shown.doIt = .act
@@ -1811,6 +1813,7 @@ struct V2PulsePage: View {
         switch shown.doIt {
         case .ask(let ask): doItButton(card, ask: ask, bar: bar)
         case .act: doItButton(card, bar: bar)
+        case .external(let action): externalActionButton(card, action, bar: bar)
         case .hidden: EmptyView()
         }
         if shown.done { doneButton(card, bar: bar) }
@@ -1818,6 +1821,48 @@ struct V2PulsePage: View {
             pickActionButton(action, bar: bar)
         }
         if shown.later { laterButton(card, bar: bar) }
+    }
+
+    private func externalActionButton(_ card: PulseCard, _ action: PulseExternalAction, bar: Bool) -> some View {
+        let title: String = switch action.state {
+        case .offered: action.label
+        case .queued, .claimed: AppLocalization.string("Working…")
+        case .succeeded: AppLocalization.string("Done")
+        case .failed: AppLocalization.string("Failed")
+        case .unknown: AppLocalization.string("Unknown")
+        case .unavailable: AppLocalization.string("Unavailable")
+        }
+        return Button {
+            runExternalAction(card, action)
+        } label: {
+            Text(verbatim: title)
+                .scaledFont(bar ? .subheadline.weight(.semibold) : .footnote.weight(.semibold))
+        }
+        .modifier(PulseActionStyle(bar: bar, prominent: true, tint: .conduitAccent))
+        .disabled(action.state != .offered || actingCard != nil || isBusy(card))
+        .accessibilityIdentifier("pulse.card.external-action")
+    }
+
+    private func runExternalAction(_ card: PulseCard, _ action: PulseExternalAction) {
+        guard action.state == .offered, actingCard == nil, !isBusy(card) else { return }
+        Haptics.selection()
+        let dashboard = appState.pulseDashboardID
+        let visit = self.visit
+        let client = self.client
+        actingCard = card.id
+        Task {
+            defer { if appState.pulseDashboardID == dashboard, actingCard == card.id { actingCard = nil } }
+            do {
+                let accepted = try await client.runExternalAction(card: card.id, ref: action.ref)
+                guard appState.pulseDashboardID == dashboard else { return }
+                await load(in: visit)
+                guard appState.pulseDashboardID == dashboard else { return }
+                if !accepted { showError(AppLocalization.string("Unavailable")) }
+            } catch {
+                guard appState.pulseDashboardID == dashboard else { return }
+                showError(PulseRefusal.message(for: error))
+            }
+        }
     }
 
     @ViewBuilder
